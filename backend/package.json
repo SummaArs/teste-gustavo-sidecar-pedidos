@@ -12,6 +12,6 @@
     "deploy": "oonCore-back deploy"
   },
   "dependencies": {
-    "@oondemand/oon-core-back": "^0.3.74"
+    "@oondemand/oon-core-back": "^0.3.75"
   }
 }

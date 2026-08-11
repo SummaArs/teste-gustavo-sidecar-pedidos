@@ -1,0 +1,124 @@
+{
+  "name": "Teste Gustavo Sidecar Pedidos",
+  "slug": "teste-gustavo-sidecar-pedidos",
+  "schemaVersion": 1,
+  "models": [
+    {
+      "name": "Cliente",
+      "singular": "cliente",
+      "basePath": "/clientes",
+      "crud": { "enabled": true, "roles": { "write": ["desenvolvedor"] } },
+      "fields": {
+        "codigoIntegracao": { "kind": "string", "label": "Código de integração", "required": true, "unique": true, "searchable": true, "maxLength": 60 },
+        "razaoSocial": { "kind": "string", "label": "Razão social", "required": true, "searchable": true, "minLength": 2, "maxLength": 60 },
+        "cnpjCpf": { "kind": "string", "label": "CNPJ/CPF", "searchable": true, "maxLength": 20 },
+        "nomeFantasia": { "kind": "string", "label": "Nome fantasia", "maxLength": 100 },
+        "email": { "kind": "string", "label": "E-mail", "maxLength": 500 },
+        "endereco": { "kind": "string", "label": "Endereço", "maxLength": 60 },
+        "enderecoNumero": { "kind": "string", "label": "Número", "maxLength": 60 },
+        "complemento": { "kind": "string", "label": "Complemento", "maxLength": 60 },
+        "bairro": { "kind": "string", "label": "Bairro", "maxLength": 60 },
+        "cidade": { "kind": "string", "label": "Cidade (nome ou código IBGE)", "maxLength": 40 },
+        "estado": { "kind": "string", "label": "UF", "maxLength": 2 },
+        "cep": { "kind": "string", "label": "CEP", "maxLength": 10 },
+        "codigoPais": { "kind": "string", "label": "Código do país", "default": "1058", "maxLength": 4 },
+        "optanteSimplesNacional": { "kind": "enum", "label": "Optante do Simples Nacional", "values": ["S", "N"], "default": "N" },
+        "contribuinte": { "kind": "enum", "label": "Contribuinte de ICMS", "values": ["S", "N"], "default": "N" },
+        "omieId": { "kind": "number", "label": "ID no Omie", "index": true },
+        "status": { "kind": "enum", "label": "Status", "values": ["ativo", "inativo"], "default": "ativo" }
+      }
+    },
+    {
+      "name": "Produto",
+      "singular": "produto",
+      "basePath": "/produtos",
+      "crud": { "enabled": true, "roles": { "write": ["desenvolvedor"] } },
+      "fields": {
+        "codigoIntegracao": { "kind": "string", "label": "Código de integração", "required": true, "unique": true, "searchable": true, "maxLength": 60 },
+        "codigo": { "kind": "string", "label": "Código (SKU)", "required": true, "unique": true, "searchable": true, "maxLength": 60 },
+        "descricao": { "kind": "string", "label": "Descrição", "required": true, "searchable": true, "minLength": 2, "maxLength": 120 },
+        "unidade": { "kind": "string", "label": "Unidade", "required": true, "maxLength": 6 },
+        "ncm": { "kind": "string", "label": "NCM", "required": true, "maxLength": 13 },
+        "valorUnitario": { "kind": "currency", "label": "Preço unitário de venda", "required": true, "min": 0 },
+        "omieId": { "kind": "number", "label": "ID no Omie", "index": true },
+        "status": { "kind": "enum", "label": "Status", "values": ["ativo", "inativo"], "default": "ativo" }
+      }
+    },
+    {
+      "name": "Pedido",
+      "singular": "pedido",
+      "basePath": "/pedidos",
+      "crud": { "enabled": true, "roles": { "write": ["desenvolvedor"] } },
+      "fields": {
+        "codigoIntegracao": { "kind": "string", "label": "Código de integração", "required": true, "unique": true, "searchable": true, "maxLength": 60 },
+        "clienteId": { "kind": "ref", "ref": "Cliente", "label": "Cliente", "required": true, "index": true },
+        "dataPrevisao": { "kind": "date", "label": "Previsão de faturamento", "required": true },
+        "etapa": { "kind": "enum", "label": "Etapa", "values": ["00", "10", "20", "30", "40", "50"], "default": "00", "required": true, "index": true },
+        "codigoParcela": { "kind": "string", "label": "Condição de pagamento", "required": true, "default": "999", "maxLength": 3 },
+        "qtdeParcelas": { "kind": "number", "label": "Quantidade de parcelas", "default": 1, "min": 1, "max": 999 },
+        "codigoCategoria": { "kind": "string", "label": "Categoria", "required": true, "maxLength": 20 },
+        "codigoContaCorrente": { "kind": "number", "label": "Conta corrente", "required": true },
+        "consumidorFinal": { "kind": "enum", "label": "Consumidor final", "values": ["S", "N"], "default": "S", "required": true },
+        "situacao": { "kind": "enum", "label": "Situação", "values": ["Aberto", "Faturado", "Cancelado"], "default": "Aberto", "index": true },
+        "statusEnvioOmie": { "kind": "enum", "label": "Envio ao Omie", "values": ["NaoEnviado", "Pendente", "Enviado", "Erro"], "default": "NaoEnviado" },
+        "omieId": { "kind": "number", "label": "ID do pedido no Omie", "index": true },
+        "quantidadeItens": { "kind": "number", "label": "Itens", "default": 0 },
+        "valorTotal": { "kind": "currency", "label": "Total do pedido", "default": 0 },
+        "parcelasQtde": { "kind": "number", "label": "Parcelas lançadas", "default": 0 },
+        "parcelasValorTotal": { "kind": "currency", "label": "Soma das parcelas", "default": 0 },
+        "parcelasPercentualTotal": { "kind": "number", "label": "Percentual das parcelas", "default": 0 },
+        "clienteOmieId": { "kind": "number", "label": "ID do cliente no Omie" },
+        "clienteCnpjCpf": { "kind": "string", "label": "CNPJ/CPF do cliente", "maxLength": 20 },
+        "clienteNomeFantasia": { "kind": "string", "label": "Nome fantasia do cliente", "maxLength": 100 },
+        "clienteEmail": { "kind": "string", "label": "E-mail do cliente", "maxLength": 500 },
+        "clienteEstado": { "kind": "string", "label": "UF do cliente", "maxLength": 2 },
+        "clienteCep": { "kind": "string", "label": "CEP do cliente", "maxLength": 10 }
+      },
+      "validations": [
+        {
+          "name": "qtde-parcelas-obrigatoria-no-999",
+          "code": "QTDE_PARCELAS_OBRIGATORIA",
+          "field": "qtdeParcelas",
+          "message": "Informe a quantidade de parcelas quando a condição de pagamento for 999.",
+          "when": { "op": "eq", "args": [{ "field": "codigoParcela" }, { "value": "999" }] },
+          "assert": { "op": "gte", "args": [{ "field": "qtdeParcelas" }, { "value": 1 }] }
+        }
+      ]
+    },
+    {
+      "name": "PedidoItem",
+      "singular": "pedidoItem",
+      "basePath": "/pedidos-itens",
+      "crud": { "enabled": true, "roles": { "write": ["desenvolvedor"] } },
+      "fields": {
+        "pedidoId": { "kind": "ref", "ref": "Pedido", "label": "Pedido", "required": true, "index": true },
+        "codigoItemIntegracao": { "kind": "string", "label": "Código de integração do item", "required": true, "maxLength": 30 },
+        "produtoId": { "kind": "ref", "ref": "Produto", "label": "Produto", "required": true, "index": true },
+        "quantidade": { "kind": "number", "label": "Quantidade", "required": true, "min": 0.0001 },
+        "valorUnitario": { "kind": "currency", "label": "Valor unitário", "required": true, "min": 0 },
+        "valorTotal": {
+          "kind": "currency",
+          "label": "Valor total",
+          "computed": {
+            "precision": 2,
+            "expression": { "op": "multiply", "args": [{ "field": "quantidade" }, { "field": "valorUnitario" }] }
+          }
+        },
+        "produtoOmieId": { "kind": "number", "label": "ID do produto no Omie" }
+      }
+    },
+    {
+      "name": "Parcela",
+      "singular": "parcela",
+      "basePath": "/pedidos-parcelas",
+      "crud": { "enabled": true, "roles": { "write": ["desenvolvedor"] } },
+      "fields": {
+        "pedidoId": { "kind": "ref", "ref": "Pedido", "label": "Pedido", "required": true, "index": true },
+        "numeroParcela": { "kind": "number", "label": "Número da parcela", "required": true, "min": 1, "max": 999 },
+        "dataVencimento": { "kind": "date", "label": "Vencimento", "required": true },
+        "valor": { "kind": "currency", "label": "Valor", "required": true, "min": 0 },
+        "percentual": { "kind": "number", "label": "Percentual", "required": true, "min": 0, "max": 100 }
+      }
+    }
+  ]
+}
