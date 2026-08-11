@@ -12,7 +12,7 @@
       "label": "Pedidos",
       "section": "Vendas",
       "list": {
-        "columns": ["codigoIntegracao", "clienteId", "etapa", "situacao", "dataPrevisao", "valorTotal"],
+        "columns": ["codigoIntegracao", "clienteRazaoSocial", "etapa", "situacao", "dataPrevisao", "valorTotal"],
         "filters": [
           { "field": "situacao", "label": "Situação", "type": "select", "options": [
             { "label": "Todas", "value": "" },
@@ -120,7 +120,7 @@
       "create": { "enabled": true, "label": "Novo orçamento", "defaultStage": "00", "initialTab": "dados" },
       "viewModes": ["board", "list"],
       "defaultView": "board",
-      "list": { "columns": ["codigoIntegracao", "clienteId", "etapa", "situacao", "dataPrevisao", "valorTotal"] },
+      "list": { "columns": ["codigoIntegracao", "clienteRazaoSocial", "etapa", "situacao", "dataPrevisao", "valorTotal"] },
       "defaultActions": false,
       "ticketActions": [
         { "id": "marcarFaturado", "label": "Marcar como faturado", "type": "setField", "field": "situacao", "value": "Faturado", "group": "custom", "tone": "success", "operationalKind": "business", "confirm": { "title": "Confirmar faturamento", "description": "Use somente depois de confirmar o faturamento no Omie." }, "refresh": ["self"] },
