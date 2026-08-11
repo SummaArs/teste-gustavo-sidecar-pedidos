@@ -51,9 +51,11 @@
       "crud": { "enabled": true, "roles": { "write": ["desenvolvedor"] } },
       "fields": {
         "codigoIntegracao": { "kind": "string", "label": "Código de integração", "required": true, "unique": true, "searchable": true, "maxLength": 60 },
-        "clienteId": { "kind": "ref", "ref": "Cliente", "label": "Cliente", "required": true, "index": true },
+        "clienteRazaoSocial": { "kind": "string", "label": "Cliente", "searchable": true, "maxLength": 60 },
         "dataPrevisao": { "kind": "date", "label": "Previsão de faturamento", "required": true },
+        "valorTotal": { "kind": "currency", "label": "Total do pedido", "default": 0 },
         "etapa": { "kind": "enum", "label": "Etapa", "values": ["00", "10", "20", "30", "40", "50"], "default": "00", "required": true, "index": true },
+        "clienteId": { "kind": "ref", "ref": "Cliente", "label": "Cliente", "required": true, "index": true },
         "codigoParcela": { "kind": "string", "label": "Condição de pagamento", "required": true, "default": "999", "maxLength": 3 },
         "qtdeParcelas": { "kind": "number", "label": "Quantidade de parcelas", "default": 1, "min": 1, "max": 999 },
         "codigoCategoria": { "kind": "string", "label": "Categoria", "required": true, "maxLength": 20 },
@@ -63,7 +65,6 @@
         "statusEnvioOmie": { "kind": "enum", "label": "Envio ao Omie", "values": ["NaoEnviado", "Pendente", "Enviado", "Erro"], "default": "NaoEnviado" },
         "omieId": { "kind": "number", "label": "ID do pedido no Omie", "index": true },
         "quantidadeItens": { "kind": "number", "label": "Itens", "default": 0 },
-        "valorTotal": { "kind": "currency", "label": "Total do pedido", "default": 0 },
         "parcelasQtde": { "kind": "number", "label": "Parcelas lançadas", "default": 0 },
         "parcelasValorTotal": { "kind": "currency", "label": "Soma das parcelas", "default": 0 },
         "parcelasPercentualTotal": { "kind": "number", "label": "Percentual das parcelas", "default": 0 },
@@ -88,7 +89,7 @@
     {
       "name": "PedidoItem",
       "singular": "pedidoItem",
-      "basePath": "/pedidos-itens",
+      "basePath": "/pedidoitems",
       "crud": { "enabled": true, "roles": { "write": ["desenvolvedor"] } },
       "fields": {
         "pedidoId": { "kind": "ref", "ref": "Pedido", "label": "Pedido", "required": true, "index": true },
@@ -110,7 +111,7 @@
     {
       "name": "Parcela",
       "singular": "parcela",
-      "basePath": "/pedidos-parcelas",
+      "basePath": "/parcelas",
       "crud": { "enabled": true, "roles": { "write": ["desenvolvedor"] } },
       "fields": {
         "pedidoId": { "kind": "ref", "ref": "Pedido", "label": "Pedido", "required": true, "index": true },
