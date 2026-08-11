@@ -28,5 +28,36 @@
     "enabled": true,
     "configurationVersion": 1,
     "fields": []
+  },
+  "rbac": {
+    "permissions": [
+      "clientes.read",
+      "clientes.write",
+      "produtos.read",
+      "produtos.write",
+      "pedidos.read",
+      "pedidos.write"
+    ],
+    "roles": [
+      {
+        "code": "administrador",
+        "name": "Administrador",
+        "description": "Responde pelos cadastros que viram NF-e e pelos acessos da Central. Faz tudo.",
+        "admin": true,
+        "permissions": ["*"]
+      },
+      {
+        "code": "operador",
+        "name": "Operador",
+        "description": "Opera a esteira: cria orçamento, lança itens e parcelas e move o pedido de etapa. Consulta clientes e produtos, mas não os altera.",
+        "permissions": [
+          "clientes.read",
+          "produtos.read",
+          "pedidos.read",
+          "pedidos.write"
+        ]
+      }
+    ],
+    "invitationTtlHours": 72
   }
 }

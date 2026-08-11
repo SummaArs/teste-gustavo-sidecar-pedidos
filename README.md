@@ -35,6 +35,38 @@ cd ../frontend && cp .env.example .env && npm install && npm run dev
 
 Em desenvolvimento, configure o mesmo valor em `DEV_TOKEN` no backend e `VITE_DEV_TOKEN` no frontend. A validação do token local é fornecida pelo Core; não implemente `auth.verifyToken` na Central.
 
+## Perfis de acesso
+
+A política vive em `central.app.json` → `rbac`. Cada model diz em `crud.permissions` qual permissão o Core cobra para ler e para escrever.
+
+| | Administrador | Operador |
+| --- | :-: | :-: |
+| Ler clientes, produtos, pedidos, itens e parcelas | ✅ | ✅ |
+| Criar e editar clientes e produtos | ✅ | — |
+| Criar pedido, lançar itens e parcelas, mover na esteira | ✅ | ✅ |
+| Gerenciar usuários e convites da Central | ✅ | — |
+
+Duas coisas que o contrato do Core impõe e valem saber:
+
+- **`DELETE` usa a mesma guarda do `write`** (`core/factories/modelRouter.js`). Quem escreve pedido também apaga pedido. O que segura exclusão indevida são as regras de `deleteProtection` do `central.process.json`, não o perfil.
+- **A tela não esconde os botões de escrita das coleções.** O grid genérico só olha `list.builtInActions`, nunca as permissões do usuário. O operador enxerga "Novo registro" em Clientes e leva 403 do backend ao usar. A fronteira de segurança é o backend — e ela está provada.
+
+Para rodar como cada perfil em desenvolvimento, o Core casa `DEV_USER_ROLE` com o `code` do perfil:
+
+```bash
+DEV_USER_ROLE=administrador DEV_USER_EMAIL=admin@local npm run dev:backend
+```
+
+O vínculo perfil↔usuário fica gravado por e-mail em `oon_core_user_access`; troque também o `DEV_USER_EMAIL` ao trocar de perfil.
+
+## Provas
+
+```bash
+npm run provas:xref           # cruza central.process.json com central.domain.json
+npm run provas:adversariais   # 20 provas de regra de negócio (exige o perfil administrador)
+npm run provas:rbac           # matriz de autorização; rode uma vez por perfil
+```
+
 ## Evoluindo a Central
 
 1. Declare domínio e fórmulas em `backend/central.domain.json`.
