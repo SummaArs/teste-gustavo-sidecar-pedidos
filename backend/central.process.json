@@ -135,6 +135,7 @@
         { "field": "parcelasQtde", "kind": "aggregate", "sourceModel": "Parcela", "foreignField": "pedidoId", "operator": "count", "default": 0 },
         { "field": "parcelasValorTotal", "kind": "aggregate", "sourceModel": "Parcela", "foreignField": "pedidoId", "operator": "sum", "sourceField": "valor", "default": 0 },
         { "field": "parcelasPercentualTotal", "kind": "aggregate", "sourceModel": "Parcela", "foreignField": "pedidoId", "operator": "sum", "sourceField": "percentual", "default": 0 },
+        { "field": "clienteRazaoSocial", "kind": "lookup", "sourceModel": "Cliente", "localField": "clienteId", "sourceField": "razaoSocial", "watchFields": ["razaoSocial"], "recalculate": "async" },
         { "field": "clienteOmieId", "kind": "lookup", "sourceModel": "Cliente", "localField": "clienteId", "sourceField": "omieId", "watchFields": ["omieId"], "recalculate": "async" },
         { "field": "clienteCnpjCpf", "kind": "lookup", "sourceModel": "Cliente", "localField": "clienteId", "sourceField": "cnpjCpf", "watchFields": ["cnpjCpf"], "recalculate": "async" },
         { "field": "clienteNomeFantasia", "kind": "lookup", "sourceModel": "Cliente", "localField": "clienteId", "sourceField": "nomeFantasia", "watchFields": ["nomeFantasia"], "recalculate": "async" },

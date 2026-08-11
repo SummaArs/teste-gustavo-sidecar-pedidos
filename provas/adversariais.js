@@ -50,20 +50,20 @@ async function criarPedidoCompleto({ semNfe = false, parcelas = "ok", codigoParc
     codigoParcela, qtdeParcelas: 2, codigoCategoria: "1.01.03",
     codigoContaCorrente: 11850365, consumidorFinal: "S",
   }));
-  await api("POST", "/pedidos-itens", {
+  await api("POST", "/pedidoitems", {
     pedidoId: ped._id, codigoItemIntegracao: "1", produtoId: prod._id, quantidade: 1, valorUnitario: 200,
   });
   if (parcelas === "ok") {
-    await api("POST", "/pedidos-parcelas", { pedidoId: ped._id, numeroParcela: 1, dataVencimento: "2026-09-10", valor: 100, percentual: 50 });
-    await api("POST", "/pedidos-parcelas", { pedidoId: ped._id, numeroParcela: 2, dataVencimento: "2026-10-10", valor: 100, percentual: 50 });
+    await api("POST", "/parcelas", { pedidoId: ped._id, numeroParcela: 1, dataVencimento: "2026-09-10", valor: 100, percentual: 50 });
+    await api("POST", "/parcelas", { pedidoId: ped._id, numeroParcela: 2, dataVencimento: "2026-10-10", valor: 100, percentual: 50 });
   } else if (parcelas === "falta") {
-    await api("POST", "/pedidos-parcelas", { pedidoId: ped._id, numeroParcela: 1, dataVencimento: "2026-09-10", valor: 100, percentual: 50 });
+    await api("POST", "/parcelas", { pedidoId: ped._id, numeroParcela: 1, dataVencimento: "2026-09-10", valor: 100, percentual: 50 });
   } else if (parcelas === "percentual") {
-    await api("POST", "/pedidos-parcelas", { pedidoId: ped._id, numeroParcela: 1, dataVencimento: "2026-09-10", valor: 100, percentual: 40 });
-    await api("POST", "/pedidos-parcelas", { pedidoId: ped._id, numeroParcela: 2, dataVencimento: "2026-10-10", valor: 100, percentual: 40 });
+    await api("POST", "/parcelas", { pedidoId: ped._id, numeroParcela: 1, dataVencimento: "2026-09-10", valor: 100, percentual: 40 });
+    await api("POST", "/parcelas", { pedidoId: ped._id, numeroParcela: 2, dataVencimento: "2026-10-10", valor: 100, percentual: 40 });
   } else if (parcelas === "valor") {
-    await api("POST", "/pedidos-parcelas", { pedidoId: ped._id, numeroParcela: 1, dataVencimento: "2026-09-10", valor: 50, percentual: 50 });
-    await api("POST", "/pedidos-parcelas", { pedidoId: ped._id, numeroParcela: 2, dataVencimento: "2026-10-10", valor: 50, percentual: 50 });
+    await api("POST", "/parcelas", { pedidoId: ped._id, numeroParcela: 1, dataVencimento: "2026-09-10", valor: 50, percentual: 50 });
+    await api("POST", "/parcelas", { pedidoId: ped._id, numeroParcela: 2, dataVencimento: "2026-10-10", valor: 50, percentual: 50 });
   }
   return { cli, prod, ped };
 }
@@ -159,17 +159,17 @@ async function subirAte(pedidoId, etapaAlvo) {
   // 7. PUT em PedidoItem.valorTotal divergente → recusado ou ignorado (campo computed)
   {
     const { ped, prod } = await criarPedidoCompleto({ id: `${SUF}G` });
-    const itens = await api("GET", `/pedidos-itens?pedidoId=${ped._id}`);
+    const itens = await api("GET", `/pedidoitems?pedidoId=${ped._id}`);
     const lista = itens.body?.data ?? itens.body?.pedidoItens ?? itens.body?.results ?? [];
     const item = Array.isArray(lista) ? lista[0] : null;
-    const alvo = item || doc(await api("POST", "/pedidos-itens", {
+    const alvo = item || doc(await api("POST", "/pedidoitems", {
       pedidoId: ped._id, codigoItemIntegracao: "9", produtoId: prod._id, quantidade: 1, valorUnitario: 200,
     }));
-    const r = await api("PUT", `/pedidos-itens/${alvo._id}`, {
+    const r = await api("PUT", `/pedidoitems/${alvo._id}`, {
       pedidoId: ped._id, codigoItemIntegracao: alvo.codigoItemIntegracao, produtoId: alvo.produtoId,
       quantidade: 1, valorUnitario: 200, valorTotal: 999999,
     });
-    const depois = doc(await api("GET", `/pedidos-itens/${alvo._id}`));
+    const depois = doc(await api("GET", `/pedidoitems/${alvo._id}`));
     check("7. valorTotal adulterado no PedidoItem não passa (recusado ou recalculado)",
       recusou(r) || Number(depois.valorTotal) === 200, `HTTP ${r.status} valorTotal=${depois.valorTotal}`);
   }
@@ -190,8 +190,8 @@ async function subirAte(pedidoId, etapaAlvo) {
     const { ped } = await criarPedidoCompleto({ id: `${SUF}I`, parcelas: "nenhuma" });
     const p = { pedidoId: ped._id, dataVencimento: "2026-09-10", valor: 150, percentual: 75 };
     const [a, b] = await Promise.all([
-      api("POST", "/pedidos-parcelas", { ...p, numeroParcela: 1 }),
-      api("POST", "/pedidos-parcelas", { ...p, numeroParcela: 2 }),
+      api("POST", "/parcelas", { ...p, numeroParcela: 1 }),
+      api("POST", "/parcelas", { ...p, numeroParcela: 2 }),
     ]);
     const aceitos = [a, b].filter((r) => r.status === 201).length;
     const pedido = doc(await api("GET", `/pedidos/${ped._id}`));
@@ -210,8 +210,8 @@ async function subirAte(pedidoId, etapaAlvo) {
   {
     const { ped } = pedidoFaturavel;
     const pedido = doc(await api("GET", `/pedidos/${ped._id}`));
-    const itensRes = await api("GET", `/pedidos-itens?pedidoId=${pedido._id}&pageSize=200`);
-    const parcRes = await api("GET", `/pedidos-parcelas?pedidoId=${pedido._id}&pageSize=200`);
+    const itensRes = await api("GET", `/pedidoitems?pedidoId=${pedido._id}&pageSize=200`);
+    const parcRes = await api("GET", `/parcelas?pedidoId=${pedido._id}&pageSize=200`);
     const arr = (r, ...chaves) => {
       const b = r.body || {};
       for (const k of ["data", "results", "items", ...chaves]) if (Array.isArray(b[k])) return b[k];
