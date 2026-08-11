@@ -8,18 +8,19 @@
   "modules": {
     "collections": true,
     "documents": false,
-    "pipelines": false,
+    "pipelines": true,
     "integrations": false,
     "omie": false,
     "assistants": false,
     "currencies": false
   },
   "capabilities": [
-    "core.collections"
+    "core.collections",
+    "core.pipelines"
   ],
   "compatibility": {
     "core": {
-      "minVersion": "0.3.45",
+      "minVersion": "0.3.75",
       "maxVersionExclusive": "0.4.0"
     }
   },

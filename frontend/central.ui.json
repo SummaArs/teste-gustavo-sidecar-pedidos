@@ -2,7 +2,131 @@
   "schemaVersion": 2,
   "backend": { "metadataUrl": "/core/metadata" },
   "navigation": { "mode": "auto" },
-  "collections": [{ "model": "Pessoa", "mode": "dynamic" }],
-  "pipelines": [],
+  "collections": [
+    { "model": "Cliente", "mode": "dynamic", "path": "/clientes", "label": "Clientes", "section": "Cadastros" },
+    { "model": "Produto", "mode": "dynamic", "path": "/produtos", "label": "Produtos", "section": "Cadastros" },
+    {
+      "model": "Pedido",
+      "mode": "dynamic",
+      "path": "/pedidos",
+      "label": "Pedidos",
+      "section": "Vendas",
+      "list": {
+        "columns": ["codigoIntegracao", "clienteId", "etapa", "situacao", "dataPrevisao", "valorTotal"],
+        "filters": [
+          { "field": "situacao", "label": "Situação", "type": "select", "options": [
+            { "label": "Todas", "value": "" },
+            { "label": "Aberto", "value": "Aberto" },
+            { "label": "Faturado", "value": "Faturado" },
+            { "label": "Cancelado", "value": "Cancelado" }
+          ] }
+        ],
+        "rowActions": [
+          { "type": "openDetailModal", "icon": "edit", "label": "Abrir", "initialTab": "resumo" }
+        ]
+      },
+      "relations": {
+        "itens": { "model": "PedidoItem", "foreignKey": "pedidoId", "parentKey": "_id" },
+        "parcelas": { "model": "Parcela", "foreignKey": "pedidoId", "parentKey": "_id" }
+      },
+      "detailModal": {
+        "enabled": true,
+        "titleField": "codigoIntegracao",
+        "size": "xl",
+        "defaultTab": "resumo",
+        "tabs": [
+          { "id": "resumo", "label": "Resumo", "type": "summary", "cards": [
+            { "label": "Itens", "source": "relatedCount", "relation": "itens" },
+            { "label": "Total do pedido", "field": "valorTotal", "format": "currency" },
+            { "label": "Soma das parcelas", "field": "parcelasValorTotal", "format": "currency" }
+          ] },
+          { "id": "dados", "label": "Dados do pedido", "type": "form", "groups": [
+            { "label": "Identificação", "fields": ["codigoIntegracao", "clienteId", "dataPrevisao", "etapa", "situacao"] },
+            { "label": "Faturamento", "fields": ["codigoCategoria", "codigoContaCorrente", "consumidorFinal"] },
+            { "label": "Pagamento", "fields": ["codigoParcela", "qtdeParcelas"] }
+          ] },
+          { "id": "itens", "label": "Itens da venda", "type": "relatedGrid", "relation": "itens", "editable": true, "editMode": "inline", "create": { "enabled": true }, "columns": [
+            { "field": "codigoItemIntegracao", "editable": true },
+            { "field": "produtoId", "editable": true },
+            { "field": "quantidade", "editable": true },
+            { "field": "valorUnitario", "editable": true, "format": "currency" },
+            { "field": "valorTotal", "format": "currency" }
+          ] },
+          { "id": "parcelas", "label": "Parcelas", "type": "relatedGrid", "relation": "parcelas", "editable": true, "editMode": "inline", "create": { "enabled": true }, "columns": [
+            { "field": "numeroParcela", "editable": true },
+            { "field": "dataVencimento", "editable": true },
+            { "field": "percentual", "editable": true },
+            { "field": "valor", "editable": true, "format": "currency" }
+          ] }
+        ]
+      }
+    }
+  ],
+  "pipelines": [
+    {
+      "model": "Pedido",
+      "mode": "dynamic",
+      "stageField": "etapa",
+      "titleField": "codigoIntegracao",
+      "path": "/esteira-pedidos",
+      "label": "Esteira de Pedidos",
+      "section": "Vendas",
+      "stages": [
+        { "id": "00", "label": "Orçamento" },
+        { "id": "10", "label": "Pedido" },
+        { "id": "20", "label": "Separação" },
+        { "id": "30", "label": "Conferência" },
+        { "id": "40", "label": "Aprovado" },
+        { "id": "50", "label": "Faturar" }
+      ],
+      "filters": [
+        { "field": "situacao", "label": "Situação", "type": "select", "options": [
+          { "label": "Abertos", "value": "Aberto" },
+          { "label": "Faturados", "value": "Faturado" },
+          { "label": "Cancelados", "value": "Cancelado" },
+          { "label": "Todos", "value": "" }
+        ] }
+      ],
+      "relations": {
+        "itens": { "model": "PedidoItem", "foreignKey": "pedidoId", "parentKey": "_id" },
+        "parcelas": { "model": "Parcela", "foreignKey": "pedidoId", "parentKey": "_id" }
+      },
+      "ticketModal": {
+        "enabled": true,
+        "titleField": "codigoIntegracao",
+        "size": "xl",
+        "defaultTab": "dados",
+        "tabs": [
+          { "id": "dados", "label": "Dados do pedido", "type": "form", "groups": [
+            { "label": "Identificação", "fields": ["codigoIntegracao", "clienteId", "dataPrevisao"] },
+            { "label": "Faturamento", "fields": ["codigoCategoria", "codigoContaCorrente", "consumidorFinal"] },
+            { "label": "Pagamento", "fields": ["codigoParcela", "qtdeParcelas"] }
+          ] },
+          { "id": "itens", "label": "Itens da venda", "type": "relatedGrid", "relation": "itens", "editable": true, "editMode": "inline", "create": { "enabled": true }, "columns": [
+            { "field": "codigoItemIntegracao", "editable": true },
+            { "field": "produtoId", "editable": true },
+            { "field": "quantidade", "editable": true },
+            { "field": "valorUnitario", "editable": true, "format": "currency" },
+            { "field": "valorTotal", "format": "currency" }
+          ] },
+          { "id": "parcelas", "label": "Parcelas", "type": "relatedGrid", "relation": "parcelas", "editable": true, "editMode": "inline", "create": { "enabled": true }, "columns": [
+            { "field": "numeroParcela", "editable": true },
+            { "field": "dataVencimento", "editable": true },
+            { "field": "percentual", "editable": true },
+            { "field": "valor", "editable": true, "format": "currency" }
+          ] }
+        ]
+      },
+      "create": { "enabled": true, "label": "Novo orçamento", "defaultStage": "00", "initialTab": "dados" },
+      "viewModes": ["board", "list"],
+      "defaultView": "board",
+      "list": { "columns": ["codigoIntegracao", "clienteId", "etapa", "situacao", "dataPrevisao", "valorTotal"] },
+      "defaultActions": false,
+      "ticketActions": [
+        { "id": "marcarFaturado", "label": "Marcar como faturado", "type": "setField", "field": "situacao", "value": "Faturado", "group": "custom", "tone": "success", "operationalKind": "business", "confirm": { "title": "Confirmar faturamento", "description": "Use somente depois de confirmar o faturamento no Omie." }, "refresh": ["self"] },
+        { "id": "cancelarPedido", "label": "Cancelar pedido", "type": "setField", "field": "situacao", "value": "Cancelado", "group": "custom", "tone": "danger", "operationalKind": "business", "confirm": { "title": "Cancelar pedido", "description": "O pedido deixa de andar na esteira." }, "refresh": ["self"] }
+      ]
+    }
+  ],
   "documents": []
 }

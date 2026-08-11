@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "models": {
+    "Cliente": {
+      "deleteProtection": [
+        {
+          "sourceModel": "Pedido",
+          "foreignField": "clienteId",
+          "message": "Não é possível excluir o cliente porque existem pedidos vinculados."
+        }
+      ]
+    },
+    "Produto": {
+      "deleteProtection": [
+        {
+          "sourceModel": "PedidoItem",
+          "foreignField": "produtoId",
+          "message": "Não é possível excluir o produto porque ele está em itens de pedido."
+        }
+      ]
+    },
+    "Pedido": {
+      "workflow": {
+        "stageField": "etapa",
+        "initialStages": ["00", "10"],
+        "defaultStage": "00",
+        "lockedMessage": "O pedido está na etapa de faturamento; os dados de negócio ficam bloqueados.",
+        "transitions": [
+          {
+            "from": "00",
+            "to": "10",
+            "message": "Para virar pedido, informe ao menos um item com valor.",
+            "when": {
+              "op": "and",
+              "args": [
+                { "op": "eq", "args": [{ "field": "situacao" }, { "value": "Aberto" }] },
+                { "op": "gt", "args": [{ "field": "quantidadeItens" }, { "value": 0 }] },
+                { "op": "gt", "args": [{ "field": "valorTotal" }, { "value": 0 }] }
+              ]
+            }
+          },
+          {
+            "from": "10",
+            "to": "20",
+            "message": "Somente pedidos abertos mudam de etapa.",
+            "when": { "op": "eq", "args": [{ "field": "situacao" }, { "value": "Aberto" }] }
+          },
+          {
+            "from": "20",
+            "to": "30",
+            "message": "Somente pedidos abertos mudam de etapa.",
+            "when": { "op": "eq", "args": [{ "field": "situacao" }, { "value": "Aberto" }] }
+          },
+          {
+            "from": "30",
+            "to": "40",
+            "message": "Somente pedidos abertos mudam de etapa.",
+            "when": { "op": "eq", "args": [{ "field": "situacao" }, { "value": "Aberto" }] }
+          },
+          {
+            "from": "40",
+            "to": "50",
+            "message": "Para faturar, o cliente precisa ter os dados de NF-e completos e as parcelas precisam fechar com o total do pedido.",
+            "when": {
+              "op": "and",
+              "args": [
+                { "op": "eq", "args": [{ "field": "situacao" }, { "value": "Aberto" }] },
+                { "op": "present", "args": [{ "field": "clienteOmieId" }] },
+                { "op": "present", "args": [{ "field": "clienteCnpjCpf" }] },
+                { "op": "present", "args": [{ "field": "clienteNomeFantasia" }] },
+                { "op": "present", "args": [{ "field": "clienteEmail" }] },
+                { "op": "present", "args": [{ "field": "clienteEstado" }] },
+                { "op": "present", "args": [{ "field": "clienteCep" }] },
+                {
+                  "op": "or",
+                  "args": [
+                    { "op": "neq", "args": [{ "field": "codigoParcela" }, { "value": "999" }] },
+                    {
+                      "op": "and",
+                      "args": [
+                        { "op": "eq", "args": [{ "field": "parcelasQtde" }, { "field": "qtdeParcelas" }] },
+                        { "op": "eq", "args": [{ "field": "parcelasPercentualTotal" }, { "value": 100 }] },
+                        { "op": "eq", "args": [{ "field": "parcelasValorTotal" }, { "field": "valorTotal" }] }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "from": "20",
+            "to": "10",
+            "message": "Somente pedidos abertos voltam de etapa.",
+            "when": { "op": "eq", "args": [{ "field": "situacao" }, { "value": "Aberto" }] }
+          },
+          {
+            "from": "30",
+            "to": "20",
+            "message": "Somente pedidos abertos voltam de etapa.",
+            "when": { "op": "eq", "args": [{ "field": "situacao" }, { "value": "Aberto" }] }
+          },
+          {
+            "from": "40",
+            "to": "30",
+            "message": "Somente pedidos abertos voltam de etapa.",
+            "when": { "op": "eq", "args": [{ "field": "situacao" }, { "value": "Aberto" }] }
+          },
+          {
+            "from": "50",
+            "to": "40",
+            "message": "Um pedido já faturado no Omie não volta para edição.",
+            "when": { "op": "eq", "args": [{ "field": "situacao" }, { "value": "Aberto" }] }
+          }
+        ],
+        "lockedFieldsByStage": {
+          "50": [
+            "clienteId",
+            "codigoIntegracao",
+            "dataPrevisao",
+            "codigoParcela",
+            "qtdeParcelas",
+            "codigoCategoria",
+            "codigoContaCorrente",
+            "consumidorFinal"
+          ]
+        },
+        "onEnter": [
+          { "stage": "50", "set": { "statusEnvioOmie": "Pendente" } }
+        ]
+      },
+      "bindings": [
+        { "field": "quantidadeItens", "kind": "aggregate", "sourceModel": "PedidoItem", "foreignField": "pedidoId", "operator": "count", "default": 0 },
+        { "field": "valorTotal", "kind": "aggregate", "sourceModel": "PedidoItem", "foreignField": "pedidoId", "operator": "sum", "sourceField": "valorTotal", "default": 0 },
+        { "field": "parcelasQtde", "kind": "aggregate", "sourceModel": "Parcela", "foreignField": "pedidoId", "operator": "count", "default": 0 },
+        { "field": "parcelasValorTotal", "kind": "aggregate", "sourceModel": "Parcela", "foreignField": "pedidoId", "operator": "sum", "sourceField": "valor", "default": 0 },
+        { "field": "parcelasPercentualTotal", "kind": "aggregate", "sourceModel": "Parcela", "foreignField": "pedidoId", "operator": "sum", "sourceField": "percentual", "default": 0 },
+        { "field": "clienteOmieId", "kind": "lookup", "sourceModel": "Cliente", "localField": "clienteId", "sourceField": "omieId", "watchFields": ["omieId"], "recalculate": "async" },
+        { "field": "clienteCnpjCpf", "kind": "lookup", "sourceModel": "Cliente", "localField": "clienteId", "sourceField": "cnpjCpf", "watchFields": ["cnpjCpf"], "recalculate": "async" },
+        { "field": "clienteNomeFantasia", "kind": "lookup", "sourceModel": "Cliente", "localField": "clienteId", "sourceField": "nomeFantasia", "watchFields": ["nomeFantasia"], "recalculate": "async" },
+        { "field": "clienteEmail", "kind": "lookup", "sourceModel": "Cliente", "localField": "clienteId", "sourceField": "email", "watchFields": ["email"], "recalculate": "async" },
+        { "field": "clienteEstado", "kind": "lookup", "sourceModel": "Cliente", "localField": "clienteId", "sourceField": "estado", "watchFields": ["estado"], "recalculate": "async" },
+        { "field": "clienteCep", "kind": "lookup", "sourceModel": "Cliente", "localField": "clienteId", "sourceField": "cep", "watchFields": ["cep"], "recalculate": "async" }
+      ],
+      "deleteProtection": [
+        {
+          "sourceModel": "PedidoItem",
+          "foreignField": "pedidoId",
+          "message": "Exclua os itens antes de excluir o pedido."
+        }
+      ]
+    },
+    "PedidoItem": {
+      "bindings": [
+        { "field": "produtoOmieId", "kind": "lookup", "sourceModel": "Produto", "localField": "produtoId", "sourceField": "omieId", "watchFields": ["omieId"], "recalculate": "async" }
+      ]
+    },
+    "Parcela": {
+      "atomicInvariants": [
+        {
+          "name": "parcelas-limitadas-ao-total-do-pedido",
+          "kind": "relatedSumLteParentField",
+          "parentModel": "Pedido",
+          "parentLocalField": "pedidoId",
+          "sourceField": "valor",
+          "parentField": "valorTotal",
+          "tolerance": 0.01,
+          "code": "PARCELA_ACIMA_DO_TOTAL",
+          "message": "A soma das parcelas {total} não pode ultrapassar o total do pedido {limit}."
+        }
+      ]
+    }
+  }
+}
