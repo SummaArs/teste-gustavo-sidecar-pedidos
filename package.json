@@ -12,7 +12,8 @@
     "dev:frontend": "npm run dev --prefix frontend",
     "provas:xref": "node provas/xref.js",
     "provas:adversariais": "node provas/adversariais.js",
-    "provas:rbac": "node provas/rbac.js"
+    "provas:rbac": "node provas/rbac.js",
+    "provas:omie": "node provas/omie.js"
   },
   "devDependencies": {
     "@oondemand/create-central-oon": "0.3.75"

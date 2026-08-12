@@ -19,6 +19,24 @@
         }
       ]
     },
+    "Categoria": {
+      "deleteProtection": [
+        {
+          "sourceModel": "Pedido",
+          "foreignField": "categoriaId",
+          "message": "Não é possível excluir a categoria porque existem pedidos que a usam."
+        }
+      ]
+    },
+    "ContaCorrente": {
+      "deleteProtection": [
+        {
+          "sourceModel": "Pedido",
+          "foreignField": "contaCorrenteId",
+          "message": "Não é possível excluir a conta corrente porque existem pedidos que a usam."
+        }
+      ]
+    },
     "Pedido": {
       "workflow": {
         "stageField": "etapa",
@@ -65,12 +83,13 @@
               "op": "and",
               "args": [
                 { "op": "eq", "args": [{ "field": "situacao" }, { "value": "Aberto" }] },
-                { "op": "present", "args": [{ "field": "clienteOmieId" }] },
                 { "op": "present", "args": [{ "field": "clienteCnpjCpf" }] },
                 { "op": "present", "args": [{ "field": "clienteNomeFantasia" }] },
                 { "op": "present", "args": [{ "field": "clienteEmail" }] },
                 { "op": "present", "args": [{ "field": "clienteEstado" }] },
                 { "op": "present", "args": [{ "field": "clienteCep" }] },
+                { "op": "present", "args": [{ "field": "codigoCategoria" }] },
+                { "op": "present", "args": [{ "field": "codigoContaCorrente" }] },
                 {
                   "op": "or",
                   "args": [
@@ -120,8 +139,8 @@
             "dataPrevisao",
             "codigoParcela",
             "qtdeParcelas",
-            "codigoCategoria",
-            "codigoContaCorrente",
+            "categoriaId",
+            "contaCorrenteId",
             "consumidorFinal"
           ]
         },
@@ -135,6 +154,8 @@
         { "field": "parcelasQtde", "kind": "aggregate", "sourceModel": "Parcela", "foreignField": "pedidoId", "operator": "count", "default": 0 },
         { "field": "parcelasValorTotal", "kind": "aggregate", "sourceModel": "Parcela", "foreignField": "pedidoId", "operator": "sum", "sourceField": "valor", "default": 0 },
         { "field": "parcelasPercentualTotal", "kind": "aggregate", "sourceModel": "Parcela", "foreignField": "pedidoId", "operator": "sum", "sourceField": "percentual", "default": 0 },
+        { "field": "codigoCategoria", "kind": "lookup", "sourceModel": "Categoria", "localField": "categoriaId", "sourceField": "codigo", "watchFields": ["codigo"], "recalculate": "async" },
+        { "field": "codigoContaCorrente", "kind": "lookup", "sourceModel": "ContaCorrente", "localField": "contaCorrenteId", "sourceField": "codigo", "watchFields": ["codigo"], "recalculate": "async" },
         { "field": "clienteRazaoSocial", "kind": "lookup", "sourceModel": "Cliente", "localField": "clienteId", "sourceField": "razaoSocial", "watchFields": ["razaoSocial"], "recalculate": "async" },
         { "field": "clienteOmieId", "kind": "lookup", "sourceModel": "Cliente", "localField": "clienteId", "sourceField": "omieId", "watchFields": ["omieId"], "recalculate": "async" },
         { "field": "clienteCnpjCpf", "kind": "lookup", "sourceModel": "Cliente", "localField": "clienteId", "sourceField": "cnpjCpf", "watchFields": ["cnpjCpf"], "recalculate": "async" },

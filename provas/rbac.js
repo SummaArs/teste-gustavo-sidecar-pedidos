@@ -105,10 +105,15 @@ async function autoriza(nome, pode, method, path, body) {
   }
 
   // 3. operação do pedido — os dois perfis escrevem
+  const referencia = async (rota) => (await api("GET", `${rota}?pageSize=1`)).body?.results?.[0]?._id;
+  const categoriaId = await referencia("/categorias");
+  const contaCorrenteId = await referencia("/contacorrentes");
+  check("2c. as referências sincronizadas do Omie são legíveis pelos dois perfis",
+    Boolean(categoriaId && contaCorrenteId), `categoria=${categoriaId} conta=${contaCorrenteId}`);
+
   const ped = await autoriza("criar pedido", true, "POST", "/pedidos", {
     codigoIntegracao: `PED-${SUF}`, clienteId, dataPrevisao: "2026-08-31",
-    codigoParcela: "999", qtdeParcelas: 2, codigoCategoria: "1.01.03",
-    codigoContaCorrente: 11850365, consumidorFinal: "S",
+    codigoParcela: "999", qtdeParcelas: 2, categoriaId, contaCorrenteId, consumidorFinal: "S",
   });
   const pedidoId = doc(ped)?._id;
   check("3b. o pedido foi criado", Boolean(pedidoId), JSON.stringify(ped.body)?.slice(0, 200));
@@ -123,6 +128,15 @@ async function autoriza(nome, pode, method, path, body) {
     await autoriza("mover o pedido na esteira", true, "PATCH", `/pedidos/${pedidoId}`, { etapa: "10" });
     await autoriza("excluir o pedido", true, "DELETE", `/pedidos/${pedidoId}`);
   }
+
+  // 3b. integração: ler referência os dois; configurar e sincronizar só o admin
+  await autoriza("ler categorias sincronizadas", true, "GET", "/categorias");
+  await autoriza("ler contas correntes sincronizadas", true, "GET", "/contacorrentes");
+  await autoriza("alterar uma categoria à mão", admin, "POST", "/categorias", {
+    codigo: `9.${SUF.slice(-4)}`, descricao: "Categoria inventada",
+  });
+  await autoriza("configurar as credenciais do Omie", admin, "PUT", "/integracoes/providers/omie/configuration/default", { label: `Tentativa ${PERFIL}` });
+  await autoriza("disparar o sincronismo das listas", admin, "POST", "/integracoes/providers/omie/sync-all", {});
 
   // 4. gestão de acessos — só o administrador
   await autoriza("listar usuários da Central", admin, "GET", "/core/users");

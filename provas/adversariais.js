@@ -34,6 +34,25 @@ function check(nome, cond, detalhe) {
 }
 const recusou = (r) => r.status >= 400;
 
+/**
+ * Categoria e conta corrente normalmente chegam sincronizadas do Omie. Aqui elas
+ * são criadas uma vez para o pedido ter o que referenciar sem depender da API.
+ */
+let referencias = null;
+async function garantirReferencias() {
+  if (referencias) return referencias;
+  // busca pelo código exato: a base pode já ter outras referências sincronizadas
+  const buscar = async (rota, codigo) => (await api("GET", `${rota}?codigo=${encodeURIComponent(codigo)}`)).body?.results?.[0];
+  const categoria = (await buscar("/categorias", "1.01.03")) ?? doc(await api("POST", "/categorias", {
+    codigo: "1.01.03", descricao: "Venda de Mercadorias", natureza: "Receita", selecionavel: true,
+  }));
+  const contaCorrente = (await buscar("/contacorrentes", 11850365)) ?? doc(await api("POST", "/contacorrentes", {
+    codigo: 11850365, descricao: "Banco do Brasil - CC 1234-5", tipo: "CX",
+  }));
+  referencias = { categoriaId: categoria._id, contaCorrenteId: contaCorrente._id };
+  return referencias;
+}
+
 async function criarPedidoCompleto({ semNfe = false, parcelas = "ok", codigoParcela = "999", id }) {
   const cli = doc(await api("POST", "/clientes", semNfe
     ? { codigoIntegracao: `CLI-${id}`, razaoSocial: `Cliente ${id}` }
@@ -47,8 +66,7 @@ async function criarPedidoCompleto({ semNfe = false, parcelas = "ok", codigoParc
   }));
   const ped = doc(await api("POST", "/pedidos", {
     codigoIntegracao: `PED-${id}`, clienteId: cli._id, dataPrevisao: "2026-08-31",
-    codigoParcela, qtdeParcelas: 2, codigoCategoria: "1.01.03",
-    codigoContaCorrente: 11850365, consumidorFinal: "S",
+    codigoParcela, qtdeParcelas: 2, ...(await garantirReferencias()), consumidorFinal: "S",
   }));
   await api("POST", "/pedidoitems", {
     pedidoId: ped._id, codigoItemIntegracao: "1", produtoId: prod._id, quantidade: 1, valorUnitario: 200,
@@ -87,15 +105,13 @@ async function subirAte(pedidoId, etapaAlvo) {
     for (const etapa of ["40", "50"]) {
       const r = await api("POST", "/pedidos", {
         codigoIntegracao: `PED-${SUF}A-${etapa}`, clienteId: cli._id, dataPrevisao: "2026-08-31",
-        etapa, codigoParcela: "999", qtdeParcelas: 1, codigoCategoria: "1.01.03",
-        codigoContaCorrente: 11850365, consumidorFinal: "S",
+        etapa, codigoParcela: "999", qtdeParcelas: 1, ...(await garantirReferencias()), consumidorFinal: "S",
       });
       check(`1. criar pedido direto na etapa ${etapa} é recusado`, recusou(r), `HTTP ${r.status} ${JSON.stringify(r.body)}`);
     }
     const ok = await api("POST", "/pedidos", {
       codigoIntegracao: `PED-${SUF}A-00`, clienteId: cli._id, dataPrevisao: "2026-08-31",
-      etapa: "00", codigoParcela: "999", qtdeParcelas: 1, codigoCategoria: "1.01.03",
-      codigoContaCorrente: 11850365, consumidorFinal: "S",
+      etapa: "00", codigoParcela: "999", qtdeParcelas: 1, ...(await garantirReferencias()), consumidorFinal: "S",
     });
     check("1b. controle: criar em 00 é aceito (a guarda não bloqueia tudo)", ok.status === 201, `HTTP ${ok.status} ${JSON.stringify(ok.body)}`);
   }
@@ -105,8 +121,7 @@ async function subirAte(pedidoId, etapaAlvo) {
     const { cli } = await criarPedidoCompleto({ id: `${SUF}B` });
     const vazio = doc(await api("POST", "/pedidos", {
       codigoIntegracao: `PED-${SUF}B-vazio`, clienteId: cli._id, dataPrevisao: "2026-08-31",
-      codigoParcela: "999", qtdeParcelas: 1, codigoCategoria: "1.01.03",
-      codigoContaCorrente: 11850365, consumidorFinal: "S",
+      codigoParcela: "999", qtdeParcelas: 1, ...(await garantirReferencias()), consumidorFinal: "S",
     }));
     const r = await api("PATCH", `/pedidos/${vazio._id}`, { etapa: "10" });
     check("2. 00 → 10 sem item é recusado", recusou(r), `HTTP ${r.status} ${JSON.stringify(r.body)}`);
