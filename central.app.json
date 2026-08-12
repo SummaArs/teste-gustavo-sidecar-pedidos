@@ -9,14 +9,16 @@
     "collections": true,
     "documents": false,
     "pipelines": true,
-    "integrations": false,
-    "omie": false,
+    "integrations": true,
+    "omie": true,
     "assistants": false,
     "currencies": false
   },
   "capabilities": [
     "core.collections",
-    "core.pipelines"
+    "core.pipelines",
+    "core.integrations",
+    "core.integrations.omie"
   ],
   "compatibility": {
     "core": {
@@ -36,7 +38,9 @@
       "produtos.read",
       "produtos.write",
       "pedidos.read",
-      "pedidos.write"
+      "pedidos.write",
+      "referencias.read",
+      "integracoes.operar"
     ],
     "roles": [
       {
@@ -54,7 +58,8 @@
           "clientes.read",
           "produtos.read",
           "pedidos.read",
-          "pedidos.write"
+          "pedidos.write",
+          "referencias.read"
         ]
       }
     ],

@@ -5,6 +5,12 @@
   "collections": [
     { "model": "Cliente", "mode": "dynamic", "path": "/clientes", "label": "Clientes", "section": "Cadastros" },
     { "model": "Produto", "mode": "dynamic", "path": "/produtos", "label": "Produtos", "section": "Cadastros" },
+    { "model": "Categoria", "mode": "dynamic", "path": "/categorias", "label": "Categorias", "section": "Omie",
+      "list": { "columns": ["codigo", "descricao", "natureza", "selecionavel", "status", "sincronizadoEm"] } },
+    { "model": "ContaCorrente", "mode": "dynamic", "path": "/contacorrentes", "label": "Contas correntes", "section": "Omie",
+      "list": { "columns": ["codigo", "descricao", "tipo", "codigoBanco", "status", "sincronizadoEm"] } },
+    { "model": "CondicaoPagamento", "mode": "dynamic", "path": "/condicaopagamentos", "label": "Condições de pagamento", "section": "Omie",
+      "list": { "columns": ["codigo", "descricao", "numeroParcelas", "diasParcela", "status", "sincronizadoEm"] } },
     {
       "model": "Pedido",
       "mode": "dynamic",
@@ -12,7 +18,7 @@
       "label": "Pedidos",
       "section": "Vendas",
       "list": {
-        "columns": ["codigoIntegracao", "clienteRazaoSocial", "etapa", "situacao", "dataPrevisao", "valorTotal"],
+        "columns": ["codigoIntegracao", "clienteRazaoSocial", "etapa", "situacao", "statusEnvioOmie", "dataPrevisao", "valorTotal"],
         "filters": [
           { "field": "situacao", "label": "Situação", "type": "select", "options": [
             { "label": "Todas", "value": "" },
@@ -42,7 +48,7 @@
           ] },
           { "id": "dados", "label": "Dados do pedido", "type": "form", "groups": [
             { "label": "Identificação", "fields": ["codigoIntegracao", "clienteId", "dataPrevisao", "etapa", "situacao"] },
-            { "label": "Faturamento", "fields": ["codigoCategoria", "codigoContaCorrente", "consumidorFinal"] },
+            { "label": "Faturamento", "fields": ["categoriaId", "contaCorrenteId", "consumidorFinal"] },
             { "label": "Pagamento", "fields": ["codigoParcela", "qtdeParcelas"] }
           ] },
           { "id": "itens", "label": "Itens da venda", "type": "relatedGrid", "relation": "itens", "editable": true, "editMode": "inline", "create": { "enabled": true }, "columns": [
@@ -99,7 +105,7 @@
         "tabs": [
           { "id": "dados", "label": "Dados do pedido", "type": "form", "groups": [
             { "label": "Identificação", "fields": ["codigoIntegracao", "clienteId", "dataPrevisao"] },
-            { "label": "Faturamento", "fields": ["codigoCategoria", "codigoContaCorrente", "consumidorFinal"] },
+            { "label": "Faturamento", "fields": ["categoriaId", "contaCorrenteId", "consumidorFinal"] },
             { "label": "Pagamento", "fields": ["codigoParcela", "qtdeParcelas"] }
           ] },
           { "id": "itens", "label": "Itens da venda", "type": "relatedGrid", "relation": "itens", "editable": true, "editMode": "inline", "create": { "enabled": true }, "columns": [
@@ -120,10 +126,11 @@
       "create": { "enabled": true, "label": "Novo orçamento", "defaultStage": "00", "initialTab": "dados" },
       "viewModes": ["board", "list"],
       "defaultView": "board",
-      "list": { "columns": ["codigoIntegracao", "clienteRazaoSocial", "etapa", "situacao", "dataPrevisao", "valorTotal"] },
+      "list": { "columns": ["codigoIntegracao", "clienteRazaoSocial", "etapa", "situacao", "statusEnvioOmie", "dataPrevisao", "valorTotal"] },
       "defaultActions": false,
       "ticketActions": [
         { "id": "marcarFaturado", "label": "Marcar como faturado", "type": "setField", "field": "situacao", "value": "Faturado", "group": "custom", "tone": "success", "operationalKind": "business", "confirm": { "title": "Confirmar faturamento", "description": "Use somente depois de confirmar o faturamento no Omie." }, "refresh": ["self"] },
+        { "id": "enviarOmie", "label": "Enviar ao Omie", "type": "apiAction", "method": "POST", "endpoint": "/omie/pedidos/:id/enviar", "group": "custom", "tone": "brand", "operationalKind": "business", "confirm": { "title": "Enviar ao Omie", "description": "Só funciona na etapa 50. O envio é idempotente: repetir não duplica o pedido." }, "refresh": ["self", "parent"] },
         { "id": "cancelarPedido", "label": "Cancelar pedido", "type": "setField", "field": "situacao", "value": "Cancelado", "group": "custom", "tone": "danger", "operationalKind": "business", "confirm": { "title": "Cancelar pedido", "description": "O pedido deixa de andar na esteira." }, "refresh": ["self"] }
       ]
     }

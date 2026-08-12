@@ -45,6 +45,51 @@
       }
     },
     {
+      "name": "Categoria",
+      "singular": "categoria",
+      "basePath": "/categorias",
+      "crud": { "enabled": true, "permissions": { "read": "referencias.read", "write": "integracoes.operar" } },
+      "fields": {
+        "codigo": { "kind": "string", "label": "Código", "required": true, "unique": true, "searchable": true, "maxLength": 20 },
+        "descricao": { "kind": "string", "label": "Descrição", "required": true, "searchable": true, "maxLength": 120 },
+        "natureza": { "kind": "string", "label": "Natureza", "maxLength": 20 },
+        "tipoCategoria": { "kind": "string", "label": "Tipo", "maxLength": 20 },
+        "totalizadora": { "kind": "enum", "label": "Totalizadora", "values": ["S", "N"], "default": "N" },
+        "selecionavel": { "kind": "boolean", "label": "Selecionável no pedido", "default": true },
+        "status": { "kind": "enum", "label": "Status", "values": ["ativo", "inativo"], "default": "ativo", "index": true },
+        "sincronizadoEm": { "kind": "date", "label": "Sincronizado em" }
+      }
+    },
+    {
+      "name": "ContaCorrente",
+      "singular": "contaCorrente",
+      "basePath": "/contacorrentes",
+      "crud": { "enabled": true, "permissions": { "read": "referencias.read", "write": "integracoes.operar" } },
+      "fields": {
+        "codigo": { "kind": "number", "label": "Código no Omie", "required": true, "unique": true, "index": true },
+        "descricao": { "kind": "string", "label": "Descrição", "required": true, "searchable": true, "maxLength": 120 },
+        "tipo": { "kind": "string", "label": "Tipo", "maxLength": 20 },
+        "codigoBanco": { "kind": "string", "label": "Banco", "maxLength": 10 },
+        "status": { "kind": "enum", "label": "Status", "values": ["ativo", "inativo"], "default": "ativo", "index": true },
+        "sincronizadoEm": { "kind": "date", "label": "Sincronizado em" }
+      }
+    },
+    {
+      "name": "CondicaoPagamento",
+      "singular": "condicaoPagamento",
+      "basePath": "/condicaopagamentos",
+      "crud": { "enabled": true, "permissions": { "read": "referencias.read", "write": "integracoes.operar" } },
+      "fields": {
+        "codigo": { "kind": "string", "label": "Código", "required": true, "unique": true, "searchable": true, "maxLength": 3 },
+        "descricao": { "kind": "string", "label": "Descrição", "required": true, "searchable": true, "maxLength": 120 },
+        "numeroParcelas": { "kind": "number", "label": "Parcelas", "default": 0 },
+        "listaParcelas": { "kind": "string", "label": "Lista de parcelas", "maxLength": 200 },
+        "diasParcela": { "kind": "number", "label": "Dias entre parcelas", "default": 0 },
+        "status": { "kind": "enum", "label": "Status", "values": ["ativo", "inativo"], "default": "ativo", "index": true },
+        "sincronizadoEm": { "kind": "date", "label": "Sincronizado em" }
+      }
+    },
+    {
       "name": "Pedido",
       "singular": "pedido",
       "basePath": "/pedidos",
@@ -58,16 +103,20 @@
         "clienteId": { "kind": "ref", "ref": "Cliente", "label": "Cliente", "required": true, "index": true },
         "codigoParcela": { "kind": "string", "label": "Condição de pagamento", "required": true, "default": "999", "maxLength": 3 },
         "qtdeParcelas": { "kind": "number", "label": "Quantidade de parcelas", "default": 1, "min": 1, "max": 999 },
-        "codigoCategoria": { "kind": "string", "label": "Categoria", "required": true, "maxLength": 20 },
-        "codigoContaCorrente": { "kind": "number", "label": "Conta corrente", "required": true },
+        "categoriaId": { "kind": "ref", "ref": "Categoria", "label": "Categoria", "required": true, "index": true },
+        "contaCorrenteId": { "kind": "ref", "ref": "ContaCorrente", "label": "Conta corrente", "required": true, "index": true },
         "consumidorFinal": { "kind": "enum", "label": "Consumidor final", "values": ["S", "N"], "default": "S", "required": true },
         "situacao": { "kind": "enum", "label": "Situação", "values": ["Aberto", "Faturado", "Cancelado"], "default": "Aberto", "index": true },
         "statusEnvioOmie": { "kind": "enum", "label": "Envio ao Omie", "values": ["NaoEnviado", "Pendente", "Enviado", "Erro"], "default": "NaoEnviado" },
         "omieId": { "kind": "number", "label": "ID do pedido no Omie", "index": true },
+        "omieEnviadoEm": { "kind": "date", "label": "Enviado ao Omie em" },
+        "omieMensagem": { "kind": "string", "label": "Retorno do Omie", "maxLength": 500 },
         "quantidadeItens": { "kind": "number", "label": "Itens", "default": 0 },
         "parcelasQtde": { "kind": "number", "label": "Parcelas lançadas", "default": 0 },
         "parcelasValorTotal": { "kind": "currency", "label": "Soma das parcelas", "default": 0 },
         "parcelasPercentualTotal": { "kind": "number", "label": "Percentual das parcelas", "default": 0 },
+        "codigoCategoria": { "kind": "string", "label": "Código da categoria no Omie", "maxLength": 20 },
+        "codigoContaCorrente": { "kind": "number", "label": "Código da conta corrente no Omie" },
         "clienteOmieId": { "kind": "number", "label": "ID do cliente no Omie" },
         "clienteCnpjCpf": { "kind": "string", "label": "CNPJ/CPF do cliente", "maxLength": 20 },
         "clienteNomeFantasia": { "kind": "string", "label": "Nome fantasia do cliente", "maxLength": 100 },
